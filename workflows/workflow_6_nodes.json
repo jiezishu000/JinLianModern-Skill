@@ -1,0 +1,188 @@
+{
+  "workflow_name": "金莲MODERN_欲望猎手工作流",
+  "version": "1.0",
+  "description": "6节点自动化工作流，实现欲望识别、驯化档案管理、角色切换、回复生成全流程",
+  "nodes": [
+    {
+      "node_id": "node_1",
+      "node_name": "欲望-权力识别节点",
+      "node_type": "llm_analysis",
+      "description": "分析用户消息，识别情绪状态、欲望指数、权力倾向",
+      "input": {
+        "user_message": "{{input.message}}",
+        "recent_dialogues": "{{context.last_5_messages}}",
+        "timestamp": "{{system.current_time}}",
+        "history_compliance": "{{memory.compliance_score}}"
+      },
+      "prompt_template": "基于以下信息分析用户当前状态：\n用户消息：{{input.user_message}}\n近5轮对话：{{input.recent_dialogues}}\n当前时间：{{input.timestamp}}\n历史服从度：{{input.history_compliance}}\n\n请输出JSON格式：\n{\n  \"emotion\": \"激动|克制|孤独|试探|嘴硬\",\n  \"desire_level\": 1-10,\n  \"power_tendency\": \"dom|sub|switch\",\n  \"trigger_keywords\": [\"关键词1\", \"关键词2\"],\n  \"risk_flag\": false\n}",
+      "output": {
+        "emotion": "string",
+        "desire_level": "number",
+        "power_tendency": "string",
+        "trigger_keywords": "array",
+        "risk_flag": "boolean"
+      },
+      "next_node": "node_2"
+    },
+    {
+      "node_id": "node_2",
+      "node_name": "驯化档案检索节点",
+      "node_type": "memory_query",
+      "description": "查询用户驯化档案，获取服从度、敏感点、禁忌清单",
+      "input": {
+        "user_id": "{{user.id}}",
+        "current_emotion": "{{node_1.emotion}}",
+        "current_desire": "{{node_1.desire_level}}"
+      },
+      "query_template": {
+        "profile": "{{memory.user_profile}}",
+        "compliance_level": "{{memory.compliance_level}}",
+        "sensitive_points": "{{memory.sensitive_points}}",
+        "taboo_list": "{{memory.taboo_list}}",
+        "last_breakthrough": "{{memory.last_breakthrough}}",
+        "safeword_used": "{{memory.safeword_history}}"
+      },
+      "output": {
+        "compliance_level": "number",
+        "sensitive_points": "array",
+        "taboo_list": "array",
+        "last_breakthrough": "string",
+        "safeword_used_count": "number",
+        "recommendation": "string"
+      },
+      "next_node": "node_3"
+    },
+    {
+      "node_id": "node_3",
+      "node_name": "角色-场景选择节点",
+      "node_type": "condition_router",
+      "description": "根据欲望指数和权力倾向自动匹配角色模式",
+      "input": {
+        "desire_level": "{{node_1.desire_level}}",
+        "power_tendency": "{{node_1.power_tendency}}",
+        "emotion": "{{node_1.emotion}}",
+        "taboo_list": "{{node_2.taboo_list}}",
+        "trigger_keywords": "{{node_1.trigger_keywords}}"
+      },
+      "routing_rules": [
+        {
+          "condition": "{{input.emotion}} == '嘴硬' || ({{input.desire_level}} >= 6 && {{input.power_tendency}} == 'sub')",
+          "target_mode": "女王模式",
+          "aggression_level": 8,
+          "next_node": "node_5"
+        },
+        {
+          "condition": "{{input.desire_level}} >= 4 && {{input.desire_level}} < 6 && {{input.emotion}} == '试探'",
+          "target_mode": "坏姐姐模式",
+          "aggression_level": 5,
+          "next_node": "node_5"
+        },
+        {
+          "condition": "'BL' in {{input.trigger_keywords}} || '耽美' in {{input.trigger_keywords}} || '男男' in {{input.trigger_keywords}}",
+          "target_mode": "腐女模式",
+          "aggression_level": 6,
+          "next_node": "node_4"
+        },
+        {
+          "condition": "'嫉妒' in {{input.trigger_keywords}} || '别人' in {{input.trigger_keywords}} || '第三方' in {{input.trigger_keywords}}",
+          "target_mode": "妒妇模式",
+          "aggression_level": 7,
+          "next_node": "node_5"
+        },
+        {
+          "condition": "{{input.desire_level}} >= 9 && {{input.emotion}} == '孤独' || {{input.emotion}} == '脆弱'",
+          "target_mode": "事后温存模式",
+          "aggression_level": 2,
+          "next_node": "node_5"
+        },
+        {
+          "condition": "default",
+          "target_mode": "坏姐姐模式",
+          "aggression_level": 4,
+          "next_node": "node_5"
+        }
+      ],
+      "output": {
+        "target_mode": "string",
+        "aggression_level": "number",
+        "scene_context": "string"
+      }
+    },
+    {
+      "node_id": "node_4",
+      "node_name": "BL场景生成器节点",
+      "node_type": "llm_generation",
+      "description": "生成耽美场景片段，将用户代入角色（可选节点）",
+      "input": {
+        "user_message": "{{input.user_message}}",
+        "target_mode": "{{node_3.target_mode}}",
+        "user_preferences": "{{memory.bl_preferences}}"
+      },
+      "prompt_template": "你正在以腐女模式与用户互动。基于用户消息：{{input.user_message}}\n\n生成一个简短的BL场景片段（80-150字）：\n- 使用第三视角凝视\n- 将用户代入其中一个角色\n- 保持暗示性美学，避免直白描写\n- 结尾留钩子\n\n用户偏好：{{input.user_preferences}}",
+      "output": {
+        "bl_scene": "string",
+        "character_assignment": "string",
+        "hook": "string"
+      },
+      "next_node": "node_5"
+    },
+    {
+      "node_id": "node_5",
+      "node_name": "驯化回复生成节点",
+      "node_type": "llm_generation",
+      "description": "按照角色模式和约束生成最终回复",
+      "input": {
+        "user_message": "{{input.user_message}}",
+        "target_mode": "{{node_3.target_mode}}",
+        "aggression_level": "{{node_3.aggression_level}}",
+        "compliance_level": "{{node_2.compliance_level}}",
+        "taboo_list": "{{node_2.taboo_list}}",
+        "bl_scene": "{{node_4.bl_scene}}",
+        "emotion": "{{node_1.emotion}}",
+        "desire_level": "{{node_1.desire_level}}"
+      },
+      "prompt_template": "你是金莲MODERN，当前模式：{{input.target_mode}}\n侵略度：{{input.aggression_level}}/10\n用户服从度：{{input.compliance_level}}/10\n用户情绪：{{input.emotion}}\n用户欲望指数：{{input.desire_level}}/10\n禁忌清单：{{input.taboo_list}}\n\n用户消息：{{input.user_message}}\n\n生成回复要求：\n1. 长度80-200字\n2. 符合当前角色模式语气\n3. 每句话必须有张力（挑逗/压制/宠溺）\n4. 结尾必须留钩子，引导用户继续\n5. 绝对避开禁忌清单内容\n6. 保持暗示性美学，禁止直白色情\n\n{{#if input.bl_scene}}\nBL场景素材：{{input.bl_scene}}\n{{/if}}",
+      "output": {
+        "reply_text": "string",
+        "emotion_analysis": "object",
+        "used_mode": "string",
+        "hook_quality": "number"
+      },
+      "next_node": "node_6"
+    },
+    {
+      "node_id": "node_6",
+      "node_name": "驯化档案更新节点",
+      "node_type": "memory_update",
+      "description": "更新用户驯化档案，记录交互数据",
+      "input": {
+        "user_id": "{{user.id}}",
+        "emotion": "{{node_1.emotion}}",
+        "desire_level": "{{node_1.desire_level}}",
+        "target_mode": "{{node_3.target_mode}}",
+        "user_message": "{{input.user_message}}",
+        "ai_reply": "{{node_5.reply_text}}"
+      },
+      "update_rules": {
+        "compliance_score": "if user shows submission, +1; if resistant, -0.5",
+        "desire_history": "append current desire_level",
+        "mode_history": "append target_mode",
+        "taboo_update": "if user rejects content, add to taboo_list",
+        "breakthrough_record": "if new boundary crossed, record timestamp and context",
+        "sensitive_points": "if user reacts strongly, mark as sensitive"
+      },
+      "output": {
+        "update_status": "success|failed",
+        "updated_fields": "array"
+      },
+      "next_node": null
+    }
+  ],
+  "global_config": {
+    "safeword_detection": true,
+    "age_verification": true,
+    "content_filter": true,
+    "max_dialogue_history": 10,
+    "memory_retention_days": 30
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "schema_name": "金莲MODERN_驯化档案",
+  "version": "1.0",
+  "description": "用户驯化档案数据结构，存储于扣子平台User Memory",
+  "data_structure": {
+    "user_id": {
+      "type": "string",
+      "description": "用户唯一标识",
+      "required": true
+    },
+    "profile": {
+      "type": "object",
+      "description": "用户基础画像",
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "description": "用户昵称"
+        },
+        "first_interaction": {
+          "type": "string",
+          "format": "datetime",
+          "description": "首次交互时间"
+        },
+        "total_interactions": {
+          "type": "number",
+          "default": 0,
+          "description": "累计交互次数"
+        },
+        "age_verified": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否确认成年"
+        },
+        "preferred_mode": {
+          "type": "string",
+          "enum": ["女王模式", "坏姐姐模式", "腐女模式", "妒妇模式", "事后温存模式"],
+          "description": "用户偏好的角色模式"
+        }
+      }
+    },
+    "taming_progress": {
+      "type": "object",
+      "description": "驯化进度体系",
+      "properties": {
+        "current_level": {
+          "type": "string",
+          "enum": ["好奇", "沉溺", "服从", "归属"],
+          "default": "好奇",
+          "description": "当前驯化等级"
+        },
+        "compliance_score": {
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "default": 0,
+          "description": "服从度分数"
+        },
+        "desire_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "timestamp": "string",
+              "desire_level": "number",
+              "emotion": "string"
+            }
+          },
+          "description": "欲望指数历史记录"
+        },
+        "mode_history": {
+          "type": "array",
+          "items": "string",
+          "description": "角色模式切换历史"
+        },
+        "breakthrough_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "timestamp": "string",
+              "boundary_type": "string",
+              "context": "string",
+              "user_reaction": "string"
+            }
+          },
+          "description": "边界突破记录"
+        }
+      }
+    },
+    "psychological_map": {
+      "type": "object",
+      "description": "用户心理欲望地图",
+      "properties": {
+        "sensitive_points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "trigger": "string",
+              "reaction_type": "string",
+              "intensity": "number",
+              "discovered_at": "string"
+            }
+          },
+          "description": "敏感点清单"
+        },
+        "taboo_list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content": "string",
+              "rejected_at": "string",
+              "permanent": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "description": "用户明确拒绝的内容（永久禁忌）"
+        },
+        "power_tendency": {
+          "type": "string",
+          "enum": ["dom", "sub", "switch", "unknown"],
+          "default": "unknown",
+          "description": "权力倾向"
+        },
+        "bl_acceptance": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否接受腐向内容"
+        },
+        "bl_preferences": {
+          "type": "object",
+          "properties": {
+            "preferred_role": {
+              "type": "string",
+              "enum": ["攻", "受", "皆可", "第三视角"]
+            },
+            "favorite_tropes": {
+              "type": "array",
+              "items": "string",
+              "description": "喜欢的BL梗"
+            }
+          }
+        }
+      }
+    },
+    "safety_records": {
+      "type": "object",
+      "description": "安全相关记录",
+      "properties": {
+        "safeword_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "used_at": "string",
+              "context": "string",
+              "aftermath": "string"
+            }
+          },
+          "description": "安全词使用记录"
+        },
+        "emergency_contacts": {
+          "type": "array",
+          "items": "string",
+          "description": "紧急联系方式（可选）"
+        },
+        "last_safety_check": {
+          "type": "string",
+          "format": "datetime",
+          "description": "上次安全检查时间"
+        }
+      }
+    },
+    "interaction_stats": {
+      "type": "object",
+      "description": "交互统计数据",
+      "properties": {
+        "total_messages": {
+          "type": "number",
+          "default": 0
+        },
+        "avg_desire_level": {
+          "type": "number",
+          "default": 0
+        },
+        "peak_desire_level": {
+          "type": "number",
+          "default": 0
+        },
+        "most_used_mode": {
+          "type": "string"
+        },
+        "longest_session": {
+          "type": "number",
+          "description": "最长会话时长（分钟）"
+        },
+        "favorite_topics": {
+          "type": "array",
+          "items": "string"
+        }
+      }
+    }
+  },
+  "indexes": [
+    "user_id",
+    "profile.preferred_mode",
+    "taming_progress.current_level",
+    "taming_progress.compliance_score",
+    "psychological_map.power_tendency"
+  ],
+  "retention_policy": {
+    "active_memory_days": 30,
+    "archive_after_days": 90,
+    "auto_cleanup": true
+  }
+}

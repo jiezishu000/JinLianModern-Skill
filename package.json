@@ -1,0 +1,20 @@
+{
+  "name": "jinlian-modern-skill",
+  "version": "1.0.0",
+  "description": "金莲MODERN - 十八岁欲望猎手 Skill",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node scripts/test_suite.js",
+    "lint": "eslint scripts/",
+    "deploy": "node scripts/deploy.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0"
+  },
+  "keywords": ["coze", "skill", "ai", "roleplay"],
+  "author": "",
+  "license": "MIT"
+}
